@@ -5,7 +5,7 @@ export const MODULE = 'monthly'
 export const ENTITY = '监测月报'
 export const NAME = '监测月报'
 export const OPERATION_TERM = "提交月报"
-export const FIELDS = ["统计月份", "流域名称", "达标率", "登记编号", "负责人", "生效版本", "附注"]
+export const FIELDS = ["统计月份", "流域名称", "达标率", "登记编号", "负责人", "生效版本", "审核结论", "审核批次", "附注"]
 export const REQUIRED_FIELDS = ["统计月份", "流域名称", "达标率"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"提交月报": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
@@ -81,9 +81,14 @@ export function createAuditOnMonthlyConfirm(monthlyRow: EntryRow): EntryRow | nu
     审核结论: '待审核',
     审核日期: new Date().toISOString().slice(0, 10),
     登记编号: `AUDIT-${String(id).padStart(4, '0')}`,
+    来源模块: 'monthly',
+    来源登记号: String(monthlyRow['登记编号'] || ''),
+    来源版本: String(monthlyRow['生效版本'] || ''),
+    来源样本: String(monthlyRow['统计月份'] || ''),
+    受理结果: '',
     负责人: String(monthlyRow['负责人'] || '审核组'),
     生效版本: `v1.${id}`,
-    附注: `关联监测月报 ${monthlyRow['统计月份']} ${monthlyRow['流域名称']}`,
+    附注: `关联监测月报 ${monthlyRow['统计月份']} ${monthlyRow['流域名称']} 登记号 ${monthlyRow['登记编号'] || ''} 生效版本 ${monthlyRow['生效版本'] || ''}`,
   }
   saveRows('audit', [...auditRows, audit])
   return audit

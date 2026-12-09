@@ -5,7 +5,7 @@ export const MODULE = 'lab'
 export const ENTITY = '分析报告'
 export const NAME = '分析报告'
 export const OPERATION_TERM = "生成报告"
-export const FIELDS = ["样本编号", "检测指标", "分析方法", "登记编号", "负责人", "生效版本", "附注"]
+export const FIELDS = ["样本编号", "检测指标", "分析方法", "登记编号", "负责人", "生效版本", "审核结论", "审核批次", "附注"]
 export const REQUIRED_FIELDS = ["样本编号", "检测指标", "分析方法"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
 export const ACTION_RULES: Record<string, string> = {"生成报告": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
@@ -61,11 +61,15 @@ export function createAuditForLabReport(labRow: EntryRow): EntryRow | null {
     审核结论: '待审核',
     审核日期: new Date().toISOString().slice(0, 10),
     登记编号: `AUDIT-${String(id).padStart(4, '0')}`,
+    来源模块: 'lab',
+    来源登记号: String(labRow['登记编号'] || ''),
+    来源版本: String(labRow['生效版本'] || ''),
+    来源样本: String(labRow['样本编号'] || ''),
+    受理结果: '',
     负责人: String(labRow['负责人'] || '审核组'),
     生效版本: `v1.${id}`,
-    附注: `关联分析报告 ${labRow['样本编号']}`,
+    附注: `关联分析报告 ${labRow['样本编号']} 登记号 ${labRow['登记编号'] || ''} 生效版本 ${labRow['生效版本'] || ''}`,
   }
   saveRows('audit', [...auditRows, audit])
   return audit
 }
-

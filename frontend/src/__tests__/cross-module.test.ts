@@ -630,7 +630,7 @@ describe('audit 审核 → lab/monthly/alert + 驳回撤回', () => {
       登记编号: 'AD-800',
       负责人: '审核员',
       生效版本: 'v1',
-      附注: '监测月报 2026-12',
+      附注: '监测月报 2026-12 登记号 MONT-0001 生效版本 监测月报样例1',
     }
     const result = rejectAuditAndRevert(auditRow)
     expect(result).toHaveProperty('revertedModules')
@@ -791,8 +791,7 @@ describe('domain index 注册完整性', () => {
       'lab', 'photo', 'flow', 'plankton', 'sediment', 'alert', 'transfer',
       'calibration', 'monthly', 'handover', 'audit']
     for (const key of keys) {
-      expect(() => domainFor(key)).not.toThrow()
-      const d = domainFor(key)
+      const d = await domainFor(key)
       expect(d).toHaveProperty('MODULE')
       expect(d).toHaveProperty('validate')
       expect(d).toHaveProperty('actionTarget')
@@ -867,5 +866,6 @@ describe('集成测试：跨模块完整数据流', () => {
     audit['审核结论'] = '不通过-数据异常'
     const { revertCount } = rejectAuditAndRevert(audit)
     expect(revertCount).toBeGreaterThanOrEqual(0)
+    expect(revertCount).toBeLessThanOrEqual(1)
   })
 })

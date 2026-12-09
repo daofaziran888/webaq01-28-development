@@ -1,10 +1,28 @@
 import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
-import { domainFor } from '@/domain'
 
 // 会写进数据的「往回走」动作：命中就把这条记录标成异常态，看板上能一眼看出来。
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
+
+type DomainModule = {
+  validate(values: Record<string, string>): string[]
+  actionTarget(action: string): string | undefined
+}
+
+// 领域模块按需加载：列表、翻页不必把所有模块的计算逻辑一起送进浏览器。
+const DOMAIN_LOADERS = import.meta.glob('/src/domain/*.ts') as Record<
+  string,
+  () => Promise<DomainModule>
+>
+
+async function loadDomain(key: string): Promise<DomainModule> {
+  const loader = DOMAIN_LOADERS[`/src/domain/${key}.ts`]
+  if (!loader) {
+    throw new Error(`没有登记名为 ${key} 的本地领域模块`)
+  }
+  return loader()
+}
 
 export function moduleMeta(key: string): ModuleMeta {
   const meta = MODULE_BY_KEY.get(key)
@@ -29,9 +47,14 @@ export function listEntries(key: string, filters: Record<string, string> = {}): 
   return { items: matched, total: matched.length, page: 1, size: matched.length }
 }
 
-export function createEntry(key: string, values: Record<string, string>): ActionResult {
+export function createEntry(key: string, values: Record<string, string>): Promise<ActionResult> {
+  return createEntryAsync(key, values)
+}
+
+async function createEntryAsync(key: string, values: Record<string, string>): Promise<ActionResult> {
   const meta = moduleMeta(key)
-  const missing = domainFor(key).validate(values)
+  const domain = await loadDomain(key)
+  const missing = domain.validate(values)
   if (missing.length) {
     return { ok: false, message: `缺少必填字段：${missing.join('、')}` }
   }
@@ -48,9 +71,13 @@ export function createEntry(key: string, values: Record<string, string>): Action
   return { ok: true, message: `${meta.entity}已登记` }
 }
 
-export function runAction(key: string, id: number, action: string): ActionResult {
+export function runAction(key: string, id: number, action: string): Promise<ActionResult> {
+  return runActionAsync(key, id, action)
+}
+
+async function runActionAsync(key: string, id: number, action: string): Promise<ActionResult> {
   const meta = moduleMeta(key)
-  const target = domainFor(key).actionTarget(action)
+  const target = (await loadDomain(key)).actionTarget(action)
   if (!target) {
     return { ok: false, message: `${meta.entity}没有登记「${action}」这个动作` }
   }

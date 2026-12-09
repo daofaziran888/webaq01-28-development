@@ -12,9 +12,12 @@
 ```text
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
-│   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/domain/           每个模块独立数据计算与状态逻辑
-│   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/views/WorkbenchView.vue  通用模块共享工作台
+│   ├── src/views/AuditWorkbench.vue 数据审核：列表、单笔送审、核对、批次回执
+│   ├── src/views/AuditBatch.vue     批量办理面板（进入时才单独加载）
+│   ├── src/domain/           每个模块独立数据计算与状态逻辑（按需加载）
+│   ├── src/api/local-service.ts     本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/api/audit-batch.ts       审核批次：待办清单、批次键、逐项回执
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
 ├── .gitignore
@@ -70,3 +73,16 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `enviro-monitor-desk:entries` 这一项，或调用 `resetModule(模块)`。
+  审核批次回执另存在 `enviro-monitor-desk:batches`，同样可以清掉。
+
+## 数据审核
+
+审核针对的是某个来源登记号（分析报告或监测月报）的某一个生效版本。
+
+- 单笔：在审核列表里选中一条，点「通过」或「驳回」后提交；审核记录与来源台账都会写上结论。
+- 批量：点「批量办理」进入独立面板，可以一次选不同来源的多条审核，逐条选通过或驳回后提交，
+  生成一张按批次键标识的回执。同一组决定在不同页面重复提交只会命中同一张回执，不会再次写台账。
+- 受理规则：批次实际受理前，来源若已被撤回或被新版本替换，这一项记为「未受理」，
+  来源保持撤回状态，原来的驳回/通过结论也不会写到替换后的报告上。
+- 核对：审核列表的「核对」按钮会显示是否存在对旧版成立的驳回、能否按原登记号用原来样资料补正；
+  对旧版成立的驳回可以补正出一条新版本草稿，原版本保留驳回结论。

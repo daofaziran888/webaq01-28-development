@@ -12,7 +12,7 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .app-title { font-size: 16px; margin: 0 0 16px; }
 .nav-list { display: flex; flex-direction: column; gap: 4px; }
 .nav-item { color: #cbd5e1; text-decoration: none; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
-.nav-item.router-link-active { background: #1f6feb; color: #fff; }
+.nav-item.active { background: #1f6feb; color: #fff; }
 .app-main { flex: 1; padding: 16px 20px; }
 .app-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
 .page-head { display: flex; justify-content: space-between; align-items: flex-start; margin: 12px 0; }
@@ -253,3 +253,21 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* ===== 数据审核：批次办理与回执 ===== */
+.receipt-banner { margin: 8px 0; padding: 8px 12px; border: 1px solid #cfe3d8; background: #eff8f3; border-radius: 6px; font-size: 13px; }
+.receipt-banner.error-text { border-color: #f3c6c1; background: #fdf3f2; }
+.ok-text { color: #1c7c54; font-weight: 600; }
+.batch-panel { margin: 12px 0 18px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.batch-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.batch-head h3 { margin: 0; font-size: 15px; }
+.receipt-panel { margin: 14px 0; }
+.receipt-panel h3 { font-size: 14px; margin: 0 0 8px; }
+.receipt-card { border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 10px 12px; margin-bottom: 12px; }
+.receipt-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.receipt-head strong { font-size: 13px; color: #192e27; }
+.data-table.compact th, .data-table.compact td { padding: 6px 8px; font-size: 12px; }
+.probe-grid { display: grid; grid-template-columns: 180px 1fr; gap: 6px 12px; margin: 0; }
+.probe-grid dt { color: var(--muted); font-size: 12px; }
+.probe-grid dd { margin: 0; font-size: 13px; }
+.side-effect-note { color: #1c7c54; }
